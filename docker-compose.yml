@@ -1,0 +1,119 @@
+name: faro-captacion
+
+x-api: &api
+  build:
+    context: .
+    dockerfile: docker/api.Dockerfile
+    target: api
+
+x-preparar: &preparar
+  build:
+    context: .
+    dockerfile: docker/api.Dockerfile
+    target: preparar
+  depends_on:
+    sql:
+      condition: service_healthy
+
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Copia .env.ejemplo como .env y define SA_PASSWORD}
+    # Solo desde este equipo, para consultar la base con SSMS o Visual Studio.
+    ports:
+      - "127.0.0.1:14333:1433"
+    volumes:
+      - datos-sql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -Q 'SELECT 1' -b"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  preparar:
+    <<: *preparar
+    environment:
+      SA_PASSWORD: ${SA_PASSWORD}
+      BASE: FaroCaptacion
+
+  api:
+    <<: *api
+    environment:
+      ConnectionStrings__Faro: Server=sql;Database=FaroCaptacion;User Id=sa;Password="${SA_PASSWORD}";TrustServerCertificate=true
+    depends_on:
+      preparar:
+        condition: service_completed_successfully
+
+  cliente:
+    build:
+      context: .
+      dockerfile: docker/cliente.Dockerfile
+      target: cliente
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+
+  # Pruebas: ./probar.ps1
+  pruebas-servidor:
+    profiles: [pruebas]
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      target: pruebas
+    environment:
+      FARO_CONEXION_PRUEBAS: Server=sql;Database=FaroCaptacion_Pruebas;User Id=sa;Password="${SA_PASSWORD}";TrustServerCertificate=true
+    depends_on:
+      sql:
+        condition: service_healthy
+
+  pruebas-cliente:
+    profiles: [pruebas]
+    build:
+      context: .
+      dockerfile: docker/cliente.Dockerfile
+      target: pruebas
+    init: true
+    shm_size: 1gb
+
+  # Rendimiento: ./medir.ps1
+  preparar-volumen:
+    <<: *preparar
+    profiles: [medir]
+    environment:
+      SA_PASSWORD: ${SA_PASSWORD}
+      BASE: FaroCaptacion_Volumen
+
+  api-volumen:
+    <<: *api
+    profiles: [medir]
+    environment:
+      ConnectionStrings__Faro: Server=sql;Database=FaroCaptacion_Volumen;User Id=sa;Password="${SA_PASSWORD}";TrustServerCertificate=true
+    depends_on:
+      preparar-volumen:
+        condition: service_completed_successfully
+
+  rendimiento:
+    profiles: [medir]
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      target: rendimiento
+    command: ["http://api-volumen:8080"]
+    depends_on:
+      - api-volumen
+
+  # Migraciones: docker compose run --rm --build migracion AgregaCiudad
+  migracion:
+    profiles: [herramientas]
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      target: migracion
+    volumes:
+      - ./src/Infraestructura/Migraciones:/repo/src/Infraestructura/Migraciones
+
+volumes:
+  datos-sql:

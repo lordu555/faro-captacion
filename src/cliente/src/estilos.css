@@ -1,0 +1,133 @@
+/*
+ * Azul noche de base y ámbar solo para el haz de la franja y la acción principal.
+ * Tema claro fijo: las tabletas se usan en centros comerciales muy iluminados.
+ * Letra del sistema: no se descarga nada en una red que se corta.
+ */
+:root {
+  color-scheme: light;
+  --noche: #12233f;
+  --ambar: #f5b13d;
+  --fondo: #f3f5f8;
+  --suave: #4b5a70;
+  --borde: #718096;
+  --linea: #d3dae3;
+  --error: #a3161b;
+  --radio: 0.375rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--noche);
+  background: var(--fondo);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2 { line-height: 1.15; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--noche); outline-offset: 3px; }
+
+.contenido { max-width: 64rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+.angosta .contenido { max-width: 36rem; }
+
+/* El haz de luz del faro identifica todas las pantallas. */
+.franja { position: relative; overflow: hidden; color: #fff; background: var(--noche); }
+.franja::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 34%;
+  background: var(--ambar);
+  clip-path: polygon(100% 0, 100% 100%, 62% 100%, 100% 12%);
+}
+.franja .contenido { position: relative; z-index: 1; padding-block: 1.5rem 2rem; }
+.franja p { max-width: 75%; margin: 0; }
+.franja h1 { max-width: 75%; margin: 1.25rem 0 0.5rem; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -0.02em; }
+.franja .marca { font-size: 1.125rem; font-weight: 700; }
+
+/* Formulario */
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+label { font-weight: 600; }
+.campo { margin-bottom: 1.5rem; }
+.campo p { margin: 0.25rem 0; }
+.ayuda { color: var(--suave); }
+.error { color: var(--error); font-weight: 600; }
+
+input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 1.125rem;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+input[aria-invalid='true'] { border: 2px solid var(--error); }
+.casilla { display: flex; gap: 0.75rem; align-items: flex-start; }
+.casilla input { flex: none; width: 1.75rem; height: 1.75rem; margin: 0; accent-color: var(--noche); }
+.casilla label { font-weight: 400; }
+
+/* Acciones */
+button, .boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  background: var(--noche);
+  border: 1px solid var(--noche);
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+button:hover { background: #20375e; }
+.secundario { color: var(--noche); background: #fff; }
+.secundario:hover { background: #e3e9f1; }
+.principal, .principal:hover { width: 100%; min-height: 3.5rem; font-size: 1.25rem; color: var(--noche); background: var(--ambar); border-color: var(--noche); }
+button[aria-disabled='true'], button[aria-disabled='true']:hover {
+  color: var(--suave);
+  background: #e6eaf0;
+  border-color: var(--linea);
+  cursor: not-allowed;
+}
+
+/* Mensajes */
+.mensaje { margin: 1.25rem 0; padding: 1rem 1.25rem; font-weight: 600; border-radius: var(--radio); }
+.mensaje-exito { color: #12492c; background: #d9efe1; }
+.mensaje-espera { color: #5a3a00; background: #fdebc8; }
+.mensaje-error { color: #86100f; background: #fbe0e0; }
+
+/* Listado */
+.filtros { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
+.filtros button { min-height: 3rem; }
+.filtros button:last-child { margin-left: auto; }
+.tabla { overflow-x: auto; background: #fff; border: 1px solid var(--linea); border-radius: var(--radio); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+caption { padding: 0.75rem 1rem; text-align: left; color: var(--suave); }
+th, td { padding: 0.75rem 1rem; text-align: left; white-space: nowrap; border-top: 1px solid var(--linea); }
+thead th { font-size: 0.9375rem; background: #e3e9f1; }
+tbody th { font-weight: 600; white-space: normal; }
+.numero { text-align: right; }
+.paginas { display: flex; justify-content: space-between; margin-top: 1rem; }
+
+/* Portada */
+.campanas { margin: 0; padding: 0; list-style: none; }
+.campanas li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--linea);
+}
+.campanas li:first-child { padding-top: 0; }
+.campanas h2 { margin: 0 0 0.25rem; font-size: 1.375rem; }
+.campanas p { margin: 0; }
+.campanas nav { display: flex; gap: 0.75rem; }
+
+.solo-lector { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
